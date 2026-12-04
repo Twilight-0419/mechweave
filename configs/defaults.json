@@ -1,0 +1,8 @@
+{
+  "rag_enabled": false,
+  "max_candidates": 5,
+  "max_candidates_per_rule": 3,
+  "beam_width": 3,
+  "max_search_depth": 4,
+  "max_repair_rounds": 2
+}

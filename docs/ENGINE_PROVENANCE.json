@@ -1,0 +1,82 @@
+{
+  "additional_sources": [
+    "backend/orgsyn_rag/teaching_reactions.py (SMARTS only)",
+    "backend/orgsyn_rag/web_solver.py (profile reagent identifiers/error contract only)",
+    "backend/experiments/mechanism_accuracy.py (proton alternative design)",
+    "backend/orgsyn_core/ (previous host contracts)"
+  ],
+  "excluded_assets": [
+    "example routes and answers",
+    "legacy search and model calls",
+    "net-reaction similarity database and fingerprints",
+    "training",
+    "web and deployment",
+    "oracle candidate interfaces"
+  ],
+  "legacy_extract": {
+    "beam_math.py": {
+      "sha256": "78e783977b01e5b5a31351aac815307ac8801ee9857bad47f53135adc1c83157",
+      "source": "backend/orgsyn_rag/research/beam.py"
+    },
+    "chem_checks.py": {
+      "sha256": "7a319d48965835890a07c3a4a8471df9f3e935f34e23629fed3975184002e60e",
+      "source": "backend/orgsyn_rag/research/validation.py"
+    },
+    "chemdraw.py": {
+      "sha256": "cf5cc359236401b2cb5e7efefad5d7ee88502415e94ee9db87757ffc4dd67f60",
+      "source": "backend/orgsyn_rag/chemdraw.py"
+    },
+    "chemical_actions.py": {
+      "sha256": "2998e488a7b6bc420ac2b01021c09652576b931b1ac3ebdea7084df217149a18",
+      "source": "backend/orgsyn_rag/chemical_actions.py"
+    },
+    "chemistry.py": {
+      "sha256": "de087e03e834deb33182dfc1306868243255788840217e3f7ed97f4aa11f1e2a",
+      "source": "backend/orgsyn_rag/chemistry.py"
+    },
+    "codex_chem.py": {
+      "sha256": "6c58d83c96f945453adb0390d946c3b48c1093ab373d2a40fb6ffa776c634d85",
+      "source": "backend/orgsyn_rag/codex_chem.py"
+    },
+    "condition_ir.py": {
+      "sha256": "3ce0fb444a1bbd5715e4d9b7d50d4db5f2c3321457a3e7cdf5737403a34997ce",
+      "source": "backend/orgsyn_rag/condition_ir.py"
+    },
+    "conditions.py": {
+      "sha256": "6d197e2f721d0c51faabe9ce381f2279dadc71fc1fd1b636f0eef25daf89934f",
+      "source": "backend/orgsyn_rag/conditions.py"
+    },
+    "coordination.py": {
+      "sha256": "09c5dc3cafe7be57ba63f3730a7a092f45012d56de08a591b982a5592ea9d0d8",
+      "source": "backend/orgsyn_rag/coordination.py"
+    },
+    "mechanism.py": {
+      "sha256": "9eefe2c06f84881b11691173c073e770eb8ad6be3b2ad99058e7137df2b1c91a",
+      "source": "backend/orgsyn_rag/mechanism.py"
+    },
+    "mechanism_ir.py": {
+      "sha256": "b545d8aa116fec5f84d209f62b6855ee4bdf98eb10ce8c7d53d2c78c3f29291a",
+      "source": "backend/orgsyn_rag/mechanism_ir.py"
+    },
+    "novel_experts.py": {
+      "sha256": "2b9ad62f07d29717077317c3c410a2061ae45ba3be9a437c19f30c81c048eb6b",
+      "source": "backend/orgsyn_rag/novel_experts.py"
+    },
+    "novel_rules.py": {
+      "sha256": "3dae56b9efdf48bd0af0deca3ad1cf06aa1e7ea86568fc7ac82a52a8081a1328",
+      "source": "backend/orgsyn_rag/novel_rules.py"
+    },
+    "operations.py": {
+      "sha256": "7971e7b90a1ffcfdbb7000bbd98b4cc538419ac3e91893281ccb7680f54a2919",
+      "source": "backend/orgsyn_rag/research/operations.py"
+    },
+    "proton.py": {
+      "sha256": "b79aff35a92bfae92a74b665490d8daaf4a6fb99d33483186e6dde332e78ff68",
+      "source": "backend/orgsyn_rag/research/proton.py"
+    },
+    "route_metadata.py": {
+      "sha256": "8c08aa02e6b988a7afdbd0faa0ff9adfa4bc014602ae1f0d24a19587881f9e11",
+      "source": "backend/orgsyn_rag/reaction_routes.py"
+    }
+  }
+}

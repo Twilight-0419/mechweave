@@ -1,0 +1,9 @@
+- insert:
+    - id: mcp-orgsyn-ds
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: orgsyn_ds
+        transport: stdio
+        command: !!js 'process.cwd() + (process.platform === "win32" ? "/.venv/Scripts/python.exe" : "/.venv/bin/python")'
+        args: ['-m', 'orgsyn_ds.mcp_server']
+        cwd: !!js process.cwd()

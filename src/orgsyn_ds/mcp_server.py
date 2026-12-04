@@ -1,0 +1,43 @@
+"""Local MCP stdio adapter. All arguments are JSON and all execution is local."""
+
+from typing import Any
+
+from .api import ToolRuntime
+from .cli import TOOLS
+from .schema import SCHEMAS
+
+
+def create_server(runtime=None):
+    from mcp.server.fastmcp import FastMCP
+
+    service = runtime or ToolRuntime()
+    server = FastMCP("OrgSyn-DS", instructions=(
+        "Plan the whole organic mechanism and submit it once with replay-mechanism. "
+        "The engine binds omitted future state hashes. Inspect local sources or alternatives on an evidenced failure. "
+        "The tools use no RAG or model calls. A successful replay is not a determination of chemical plausibility."
+    ))
+
+    def register(command, name, description):
+        def run(payload: dict[str, Any]) -> dict[str, Any]:
+            data = payload if isinstance(payload, dict) else payload.model_dump(mode="json", exclude_none=True, exclude_unset=True)
+            return service.execute(command, data, channel="mcp")
+        run.__annotations__["payload"] = SCHEMAS[command]
+        server.tool(name=name, description=description)(run)
+
+    for command, (name, description) in TOOLS.items():
+        register(command, name, description)
+    return server
+
+
+def main():
+    try:
+        server = create_server()
+    except ModuleNotFoundError as error:
+        if error.name != "mcp":
+            raise
+        raise SystemExit("Install the orgsyn-ds[mcp] extra to use this adapter.") from error
+    server.run(transport="stdio")
+
+
+if __name__ == "__main__":
+    main()

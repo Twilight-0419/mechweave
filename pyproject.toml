@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "orgsyn-ds"
+version = "1.0.0"
+description = "Text-first undergraduate organic mechanism toolkit for DeepSeek Harness"
+requires-python = ">=3.11"
+dependencies = ["rdkit==2026.9.3", "numpy>=1.26", "pydantic>=2.10,<3", "defusedxml>=0.7.1"]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.12,<2"]
+codex-chem = ["codex-organic-chem @ https://codeload.github.com/LaoZhong-Mihari/codex-organic-chem/zip/2e525a70173c580be4213ba43ba70e92d110f051"]
+
+[project.scripts]
+orgsyn-ds = "orgsyn_ds.cli:main"
+orgsyn-ds-mcp = "orgsyn_ds.mcp_server:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+include = ["orgsyn_ds*"]
