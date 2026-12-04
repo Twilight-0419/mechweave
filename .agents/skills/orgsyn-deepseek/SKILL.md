@@ -3,7 +3,7 @@ name: orgsyn-deepseek
 description: Plan and independently check undergraduate organic mechanisms in DeepSeek Harness, including structures, stages, electron-pushing, proton transfer, and rearrangements.
 ---
 
-# OrgSyn-DS
+# MechWeave
 
 Use `mcp__orgsyn_ds__orgsyn_…` tools with a `payload` object, or `orgsyn-ds` with JSON stdin. DeepSeek supplies a chemically reasoned proposal. OrgSyn calculates what the arrows actually do.
 

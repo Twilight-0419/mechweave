@@ -1,5 +1,9 @@
-# 版本记录
+# Changelog
 
-## v1.0.0 文字机理版
+## MechWeave documentation
 
-由冻结的 OrgSyn-DS v1.0.0 整理。保留输入解析、稳定原子映射、阶段、成组电子流回放、质子转移、机理完成度和有限局部候选。发布的交付形式是文字机理。随仓库提供 DeepSeek Harness 一次性解题配置以及本地 CLI、Python 和 MCP 入口。
+OrgSyn-DS now uses the MechWeave project name. The repository includes a bilingual technical overview, execution and workflow diagrams, the actual tool list, and the historical benchmark with both gains and regressions. Existing package, module, CLI, MCP, and Skill identifiers continue to serve v1.0.0.
+
+## v1.0.0 · OrgSyn-DS text mechanism release
+
+The tagged release contains question parsing, stable atom mapping, reagent stages, grouped electron-flow replay, proton-transfer auditing, local alternatives, and completion checks. The default delivery is a written mechanism through DeepSeek Harness, with local CLI, Python and MCP tooling.

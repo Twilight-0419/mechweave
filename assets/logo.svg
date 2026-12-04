@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-labelledby="title">
+  <title id="title">MechWeave logo</title>
+  <rect x="4" y="4" width="88" height="88" rx="20" fill="#0E2830"/>
+  <path d="M24 39 39 30 54 39 54 56 39 65 24 56Z" fill="none" stroke="#93E2D5" stroke-width="3.5" stroke-linejoin="round"/>
+  <circle cx="24" cy="39" r="3.3" fill="#D2FFF7"/>
+  <circle cx="54" cy="56" r="3.3" fill="#D2FFF7"/>
+  <path d="M42 57c0-14 10-24 24-24h8m-5-6 7 6-7 6" fill="none" stroke="#54C6B1" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

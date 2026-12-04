@@ -1,21 +1,41 @@
-# 文字机理工作流
+# MechWeave architecture
+
+The v1.0.0 [overview diagram](../README.md#architecture) shows the released host workflow. The same core is called by MCP, CLI and Python. The host decides which route to submit and explains chemical choices to the reader.
+
+## Electron-flow execution
 
 ```mermaid
 flowchart LR
-    Q[文字题面或反应 SMILES] --> H[DeepSeek Harness 与解题 Skill]
-    H --> M[本地 MCP 解析与映射]
-    M --> R[回放成组电子流及检查阶段]
-    R --> H
-    H --> T[文字机理与不确定处]
+    A["Starting molecules and stage inventory"] --> B["Stable atom and bond references"]
+    C["Host submits grouped arrows"] --> D["Bind sources and destinations to the live state"]
+    B --> D
+    D --> E["Apply electron flow as one elementary step"]
+    E --> F["Calculate the actual intermediate"]
+    F --> G["Check valence, charge, proton transfer and scope"]
+    G --> H["Return state and the first concrete diagnostic"]
 ```
 
-| 模块 | 职责 |
-| --- | --- |
-| `state.py` | 解析题面、分配稳定原子身份、保存阶段和库存 |
-| `search.py`、`engine/operations.py` | 执行完整候选及有限候选比较 |
-| `validation.py`、`engine/proton.py` | 检查表示、执行、化学、完成度及质子转移 |
-| `candidates.py` | 根据真实前置状态提出有限局部候选 |
-| `api.py`、`cli.py`、`mcp_server.py` | 共享本地工具核心，CLI 负责工具调用 |
-| `.agents/skills/orgsyn-deepseek/` | 指导宿主规划、解释、判断复核边界 |
+Each execution lane has a stage and mapped molecular graph. A portable journal stores the reaction and actions. Replaying it must recover the state hash. Stable atom maps identify atoms even when RDKit indices change. Bond and lone-pair identifiers are scoped to the current state.
 
-程序的回放结果包括逐步计算的中间体与已执行的电子移动。DeepSeek 结合这些证据与题设给出文字解释。化学合理性、条件和终点的保留意见在验证结果中给出。
+The IR records explicit anchors and grouped electron movement. The host can also submit supported operation macros. Macro expansion has defined semantics, and each operation is independently executed on the current state. A target supplied by the problem is checked after replay. A predicted target can be carried as a hypothesis.
+
+The validation report presents representation, execution, chemistry and completion separately. Chemistry checks include phase availability, charge and valence evidence, proton transfers and supported family policies. Completion checks the required stopping point, pending stages and the specified target. A match can leave unresolved chemical questions.
+
+## Candidate generation and refinement
+
+```mermaid
+flowchart LR
+    A["Host submits whole candidate"] --> B["Independent replay"]
+    B --> C{"Actionable local finding?"}
+    C -->|Yes| D["Host optionally requests a registered rule"]
+    D --> E["Generate alternatives from the valid parent state"]
+    E --> F["Replay, filter, deduplicate and compare"]
+    F --> G["Host chooses and revises downstream steps"]
+    G --> A
+    C -->|No| H["Inspect completion or reconsider the route"]
+    H --> I["Deliver text and unresolved findings"]
+```
+
+The rules in [candidates.py](../src/orgsyn_ds/candidates.py) cover bounded cases such as paired proton transfer, primary substitution, supported carbonyl additions, terminal elimination and selected leaving-group or redistribution steps. Candidate identity is determined independently of the host response. [search.py](../src/orgsyn_ds/search.py) replays submitted paths, ranks them against validation and path evidence, and expands a supplied frontier. The host decides whether to adopt any local suggestion.
+
+The v1.1 experiment adds conditional automatic triggering and an answer checkpoint that can retain a public draft under interruption. Those nodes are outside the v1.0.0 diagrams. [Version and interface mapping](development.md#versions-and-interfaces)
