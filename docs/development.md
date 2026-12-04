@@ -9,7 +9,7 @@ mechweave/
 ├── licenses/
 ├── src/orgsyn_ds/
 ├── README.md
-├── README.zh-CN.md
+├── README.en.md
 ├── INSTALL.md
 ├── CHANGELOG.md
 ├── THIRD_PARTY_NOTICES.md

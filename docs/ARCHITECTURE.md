@@ -1,6 +1,6 @@
 # MechWeave architecture
 
-The v1.0.0 [overview diagram](../README.md#architecture) shows the released host workflow. The same core is called by MCP, CLI and Python. The host decides which route to submit and explains chemical choices to the reader.
+The v1.0.0 [overview diagram](../README.en.md#architecture) shows the released host workflow. The same core is called by MCP, CLI and Python. The host decides which route to submit and explains chemical choices to the reader.
 
 ## Electron-flow execution
 
