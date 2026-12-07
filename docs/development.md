@@ -24,6 +24,7 @@ mechweave/
 | [Validation](../src/orgsyn_ds/validation.py), [proton audit](../src/orgsyn_ds/engine/proton.py) | Four validation layers and specific chemistry evidence |
 | [Candidates](../src/orgsyn_ds/candidates.py), [search](../src/orgsyn_ds/search.py) | Registered local rules, replay, ranking and expansion |
 | [API](../src/orgsyn_ds/api.py), [CLI](../src/orgsyn_ds/cli.py), [MCP](../src/orgsyn_ds/mcp_server.py) | Shared core and adapters |
+| [Drawing](../src/orgsyn_ds/engine/mechanism_renderer.py), [export service](../src/orgsyn_ds/rendering.py) | Shared drawing geometry, native objects, provenance manifests and readback |
 | [Host Skill](../.agents/skills/orgsyn-deepseek/SKILL.md), [Harness patch](../configs/deepseek-harness.patch.yml) | Running the released workflow |
 
 ## Versions and interfaces
@@ -37,6 +38,6 @@ mechweave/
 | Agent Skill and MCP namespace | `orgsyn-deepseek` · `orgsyn_ds` |
 | State environment variable and default directory | `ORGSYN_DS_SESSION_DIR` · `~/.orgsyn-ds` |
 
-The GitHub default branch uses the v1.0.0 text mechanism code with updated project documentation. Existing integrations use the same names and data contracts. A frozen local v1.1 source archive contains experimental workflow features. A formal v1.2 source release was not found in the checked workspace. [Artifact fingerprints and score provenance](benchmark.md)
+The GitHub default branch adds on-demand rendering to the existing text mechanism code as v1.0.1. Existing integrations use the same tool names and state contracts. Frozen v1.0.0, local v1.1, and E1a/E1b records remain separate. [Artifact fingerprints and score provenance](benchmark.md)
 
 The chemistry core extracts code developed in the original OrgSyn workspace. The provenance map names the source locations for those extracts. The external comparison checker is optional. [Engine provenance](ENGINE_PROVENANCE.json) · [Research references](research.md)

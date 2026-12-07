@@ -16,6 +16,7 @@ from rdkit import Chem, rdBase
 
 from .contracts import Action, Reaction, SessionJournal, ToolIssue, VALIDATION_VERSION, VERSION, diagnose
 from .candidates import REGISTRY, propose_local_candidates
+from .rendering import RenderStore
 from .search import expand, rank_candidates
 from .schema import SCHEMAS
 from .settings import Settings
@@ -218,6 +219,13 @@ class ToolRuntime:
         return {**envelope, "call_id": call_id, "tool_version": VERSION}
 
     def _route(self, tool, payload):
+        if tool in {"render-molecule", "render", "export-cdxml", "validate-cdxml"}:
+            exports = RenderStore(self.directory, self.load, artifact_write)
+            if tool == "render-molecule":
+                return exports.molecule(**payload)
+            if tool == "validate-cdxml":
+                return exports.validate_cdxml(**payload)
+            return exports.mechanism(**payload, format="cdxml" if tool == "export-cdxml" else "svg")
         if tool == "parse":
             problems = parse_reaction(**payload)
             return {"reactions": [{"reaction": x.model_dump(mode="json"), **identify(x)} for x in problems]}

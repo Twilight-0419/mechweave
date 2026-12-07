@@ -14,7 +14,9 @@ def create_server(runtime=None):
     server = FastMCP("OrgSyn-DS", instructions=(
         "Plan the whole organic mechanism and submit it once with replay-mechanism. "
         "The engine binds omitted future state hashes. Inspect local sources or alternatives on an evidenced failure. "
-        "The tools use no RAG or model calls. A successful replay is not a determination of chemical plausibility."
+        "The tools use no RAG or model calls. A successful replay is not a determination of chemical plausibility. "
+        "Finish the written answer first. When the user requests a figure, reuse the replay session ID. "
+        "Formal SVG and CDXML require VERIFIED. An explicitly requested draft SVG is marked unverified."
     ))
 
     def register(command, name, description):

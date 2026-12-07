@@ -29,6 +29,10 @@ TOOLS = {
     "propose-local-candidates": ("orgsyn_propose_local_candidates", "Generate and replay a few scoped local alternatives from the actual state."),
     "diagnose": ("orgsyn_diagnose_failure", "Inspect available family diagnostics using session_id; replay errors also carry attribution."),
     "check-completion": ("orgsyn_check_completion", "Check stage, terminal state, targets and local reverse consistency using session_id."),
+    "render-molecule": ("orgsyn_render_molecule", "Draw one or more SMILES as a local SVG. Optional visible atom maps."),
+    "render": ("orgsyn_render_mechanism", "Draw a saved replay as SVG. Optional step, visible atom maps, or marked draft."),
+    "export-cdxml": ("orgsyn_export_cdxml", "Export editable CDXML from a VERIFIED replay, optionally for one step."),
+    "validate-cdxml": ("orgsyn_validate_cdxml", "Recheck a stored CDXML export against its replay using artifact_id."),
 }
 
 

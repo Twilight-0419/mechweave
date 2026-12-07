@@ -112,10 +112,30 @@ class Diagnose(Session):
     submission_id: Digest | None = None
 
 
+class RenderMolecule(Payload):
+    smiles: Annotated[list[Annotated[str, Field(min_length=1, max_length=1800)]], Field(min_length=1, max_length=12)]
+    show_atom_maps: bool = False
+
+
+class ExportMechanism(Session):
+    step: Annotated[int, Field(ge=1, le=24)] | None = None
+    differential: bool = False
+
+
+class RenderMechanism(ExportMechanism):
+    draft: bool = False
+    show_atom_maps: bool = False
+
+
+class ValidateCDXML(Payload):
+    artifact_id: Digest
+
+
 SCHEMAS = {
     "parse": Parse, "classify": Question, "initialize-state": Init, "state": State,
     "enter-stage": Stage, "available-actions": Available, "replay-step": ReplayStep,
     "replay-mechanism": Replay, "validate": Validate, "audit-proton": Session, "rank": Rank,
     "expand": Expand, "diagnose": Diagnose, "check-completion": Completion,
-    "propose-local-candidates": Propose,
+    "propose-local-candidates": Propose, "render-molecule": RenderMolecule,
+    "render": RenderMechanism, "export-cdxml": ExportMechanism, "validate-cdxml": ValidateCDXML,
 }

@@ -41,3 +41,15 @@ orgsyn-ds schema replay-mechanism
 For ChemDraw structure input use `orgsyn-ds parse --cdxml question.cdxml`. Binary CDX support depends on the RDKit build. The local CLI parses or checks the data provided to an individual tool. Harness performs the full task. Python callers can use `from orgsyn_ds import ToolRuntime`. The default state location is `~/.orgsyn-ds`. Override it with `ORGSYN_DS_SESSION_DIR`.
 
 Install `.[mcp,codex-chem]` for the optional pinned differential checker using Python 3.12 or later. [Tool table](docs/tools.md) · [Compatibility mapping](docs/development.md#versions-and-interfaces)
+
+## Build and verify local drawings
+
+For offline drawing use `python -m pip install .` in the virtual environment. Use `python -m pip install '.[mcp]'` when the host also uses MCP. CDXML export needs an RDKit build for which `python -c "from rdkit import Chem; print(Chem.HasChemDrawCDXSupport())"` reports `True`. SVG output uses RDKit's independent 2D drawer.
+
+```sh
+python examples/render_demo.py --out outputs/rendering-examples
+python -m unittest discover -s tests -v
+orgsyn-ds schema export-cdxml
+```
+
+For your own problem, ask Harness for an SVG or CDXML after the written mechanism, or pass the saved replay's `state.session_id` to the CLI or MCP. Recheck the local CDXML through its returned `artifact_id`. [Rendering inputs, examples and errors](docs/rendering.md)

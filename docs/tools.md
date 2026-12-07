@@ -1,4 +1,4 @@
-# Tools in v1.0.0
+# Published tools
 
 The published MCP tools and CLI share payload models. Harness prefixes the raw names below with `mcp__orgsyn_ds__`. Each MCP call carries a `payload` object. The CLI accepts the inner object with `--input`. The Python entry is `orgsyn_ds.ToolRuntime.execute(action, payload)`.
 
@@ -19,7 +19,11 @@ The published MCP tools and CLI share payload models. Harness prefixes the raw n
 | Search · `rank` | `orgsyn_rank_candidates` | `session_id` and `candidates` | Ranked replay assessments for submitted paths. A ranking remains separate from chemical proof. |
 | Search · `expand` | `orgsyn_expand_beam` | `frontier` with each `session_id` and `actions` | One bounded expansion layer and diagnostics. The host supplies the actions. |
 | Search · `propose-local-candidates` | `orgsyn_propose_local_candidates` | `session_id` | Replayed alternatives for a registered local rule when applicable. The host selects, revises and replays the full path. |
+| Drawing · `render-molecule` | `orgsyn_render_molecule` | `smiles` list | Local molecule SVG. Optional `show_atom_maps`. |
+| Drawing · `render` | `orgsyn_render_mechanism` | `session_id` | Local mechanism SVG, optional `step`, `show_atom_maps`, marked `draft` or `differential`. |
+| Export · `export-cdxml` | `orgsyn_export_cdxml` | `session_id` | Verified native CDXML with readback, optionally for one `step`. |
+| Export · `validate-cdxml` | `orgsyn_validate_cdxml` | `artifact_id` | Recheck a local CDXML export against its replay and coordinate manifest. |
 
 Use `orgsyn-ds schema <action>` for the complete JSON Schema. The [payload guide](../.agents/skills/orgsyn-deepseek/references/tools.md) lists optional fields and candidate and journal formats. [Registration](../src/orgsyn_ds/mcp_server.py) · [Schemas](../src/orgsyn_ds/schema.py)
 
-Aggregate initialization, checkpoint and budgets, automatic local alternatives and optional drawing belong to local experimental work. [Version mapping](development.md#versions-and-interfaces)
+Aggregate initialization, checkpoints and budgets, and automatic local alternatives belong to local experimental work. Drawing uses the current published replay pipeline on demand. [Rendering and error codes](rendering.md) · [Version mapping](development.md#versions-and-interfaces)

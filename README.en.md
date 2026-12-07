@@ -30,7 +30,7 @@ flowchart LR
     H --> T["Text mechanism and unresolved findings"]
 ```
 
-| Component | What runs in v1.0.0 |
+| Component | Current capabilities |
 | --- | --- |
 | Mechanism IR and atom identities | Typed stages and electron-flow groups bind to stable atom identities across state transitions. |
 | State and execution | The executor applies grouped arrows and computes intermediate graphs, bond orders and formal charges from the live state. |
@@ -64,6 +64,16 @@ Replace the quoted task with a natural-language problem, a reaction SMILES, or b
 
 The first local command parses structures and the second prints the tool contract. Harness runs the full reasoning workflow. The package, module, CLI, Skill, MCP namespace and state paths retain their OrgSyn-DS names for compatibility. [Interface mapping](docs/development.md)
 
+## On-demand SVG and ChemDraw export
+
+The Skill finishes the written answer first. Ask Harness for a figure, an editable ChemDraw file, or both. The local toolkit uses the saved replay session to render a single step or the whole trajectory. Formal export requires `VERIFIED`. When explicitly requested, a replayed but unverified path can be shown as a clearly marked SVG draft.
+
+![Original two-step organic mechanism demonstrating grouped arrows and stereo](examples/figures/mechanism.svg)
+
+[Molecule SVG](examples/figures/molecule.svg) · [Single-step SVG](examples/figures/mechanism-step.svg) · [Full SVG](examples/figures/mechanism.svg) · [Editable CDXML](examples/figures/mechanism.cdxml)
+
+Run `python examples/render_demo.py` from the installed checkout to reproduce the figures without an API key. The native CDXML contains editable molecular graphs, reaction arrows, curved arrows and text. Software readback passes for the included example. Native desktop editing remains unverified. [Tool contracts](docs/tools.md) · [Rendering limits and verification](docs/rendering.md)
+
 ## Historical evaluation
 
 Sixty problems, with 20 at each difficulty. The original archived paired run used DeepSeek Flash with low reasoning. Only v1.1 was newly executed in the follow-up. The displayed scores are historical and precede the branding update.
@@ -82,8 +92,8 @@ The original v1.0 pair showed a 10 percentage point increase in full correctness
 
 | Status | Scope |
 | --- | --- |
-| Current GitHub release | v1.0.0 text delivery, mapped state, grouped-arrow replay, local diagnostics and host-invoked candidate rules. |
-| Experimental | Local v1.1 adds aggregate initialization, conditional automatic alternatives, budget management and answer checkpoints. Optional SVG/CDXML is local research. The reported DeepSeek benchmark produced zero fully accepted CDXML deliverables. |
+| Current default branch | v1.0.1. Keeps the written workflow and adds on-demand SVG and editable CDXML. |
+| Historical | The `v1.0.0` tag is the text-only release. Local v1.1 and the diagnostic experiments remain separate. The historical DeepSeek benchmark produced zero fully accepted CDXML deliverables. |
 | Under development | Stronger intermediate-level feedback, selective chemistry coverage, and prospective held-out evaluation. |
 | Archived or disabled | RAG, SFT, LoRA, multi-agent expert routing and the legacy web workflow. |
 

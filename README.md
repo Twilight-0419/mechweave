@@ -6,7 +6,7 @@
 
 把模型提出的机理变成可执行的电子流。
 
-[English](README.en.md) · [安装](INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [工作流](docs/workflow.md) · [工具](docs/tools.md) · [评测](docs/benchmark.md)
+[English](README.en.md) · [安装](INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [绘图](docs/rendering.md) · [工作流](docs/workflow.md) · [工具](docs/tools.md) · [评测](docs/benchmark.md)
 
 MechWeave 原名 OrgSyn-DS，是面向本科有机反应机理的研究工具库。宿主模型提出化学路线。MechWeave 将电子移动绑定到带原子映射的状态，逐步执行成组箭头，并返回计算出的中间体、形式电荷、阶段进度与化学诊断。当前主要适配 DeepSeek Harness。本地 Python 核心也可通过 CLI 与 MCP 调用。
 
@@ -28,15 +28,19 @@ flowchart LR
     V --> H
     C --> H
     H --> T["文字机理与未解决问题"]
+    T --> R{"用户要求绘图？"}
+    V --> R
+    R -->|按需| X["回放会话 → SVG 或可编辑 CDXML → 回读"]
 ```
 
-| 模块 | v1.0.0 的实际能力 |
+| 模块 | 当前能力 |
 | --- | --- |
 | 机理 IR 和原子身份 | 用结构化阶段与箭头组表述机理。原子身份贯穿状态变化。 |
 | 分子状态和执行器 | 根据真实步前状态执行成组箭头，计算中间体、键级与形式电荷。 |
 | 验证与完成度 | 检查可用电子源、价态、电荷、质子转移、阶段库存、题给终点与指定作答范围。 |
 | 局部候选和搜索 | 宿主按需调用已注册规则生成有限替代。候选经回放，在适用时按结构去重并依据程序证据排序。 |
-| 模型接入 | Skill 指导 DeepSeek 规划、修正及解释。15 个本地工具共用 Python 核心，工具内无需附加模型推理。 |
+| 模型接入 | Skill 指导 DeepSeek 规划、修正及解释。19 个本地工具共用 Python 核心。 |
+| 绘图和导出 | 按需绘制分子、已回放的指定步骤或完整路径。正式 SVG 和原生 CDXML 使用验证通过的轨迹，CDXML 在交付前回读。 |
 
 正式流程根据题意确定范围并建立映射状态。宿主提交整条结构化候选，依据回放诊断修订相关步骤，遇到规则覆盖的局部问题才按需请求替代，最终交付带明确电子流的文字机理。 [电子流执行与候选修订图](docs/ARCHITECTURE.md)
 
@@ -64,6 +68,22 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 
 第一条本地命令用于结构解析，第二条打印工具契约。完整解题由 Harness 调用。包、模块、命令、Skill、MCP 命名空间及状态目录沿用 OrgSyn-DS 标识，以兼容现有客户端。 [接口映射](docs/development.md)
 
+## 按需绘图与 ChemDraw 导出
+
+先交付文字机理。要图件时，在 Harness 题面后加上「请同时绘制完整 SVG 并导出可编辑 CDXML」，Skill 会复用同一轮回放的 `state.session_id`。也可以通过本地工具查看单步或重验一个 CDXML 文件的 `artifact_id`。工具返回路径、校验状态和哈希，便于从本地打开文件。
+
+![原创伯醇取代示例。两步、四支弯箭头。](examples/figures/mechanism.svg)
+
+[单分子 SVG](examples/figures/molecule.svg) · [单步 SVG](examples/figures/mechanism-step.svg) · [完整 SVG](examples/figures/mechanism.svg) · [可编辑 CDXML](examples/figures/mechanism.cdxml)
+
+以下命令使用已经写好的原创机理离线重建示例，只需安装 Python 核心依赖。实际使用可通过 CLI、Python 或 MCP。 [参数、验证状态和能力边界](docs/rendering.md)
+
+```powershell
+.\.venv\Scripts\python.exe examples/render_demo.py
+```
+
+绘图覆盖现有回放轨迹中的双电子箭头、显式氢、形式电荷、同位素和常用立体键。标有 `DRAFT` 的 SVG 可用于查看仍待复核的轨迹。鱼钩箭头和复杂配位超出当前绘图验收范围。现有示例通过程序回读，ChemDraw 桌面端原生编辑未完成验收。
+
 ## 历史评测
 
 60 道题，每种难度 20 道。原始配对实验使用 DeepSeek Flash 和低推理强度，后续实验只重新运行了 v1.1。下表为更名前记录。
@@ -82,8 +102,8 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 
 | 状态 | 范围 |
 | --- | --- |
-| 当前 GitHub 版本 | v1.0.0，交付文字机理，支持映射、成组回放、局部诊断和宿主手动调用候选。 |
-| 实验中 | 本地 v1.1 含聚合初始化、条件触发候选、预算与答卷检查点，并探索可选 SVG/CDXML。已报告的 DeepSeek 评测没有完整通过的 CDXML 交付。 |
+| GitHub 默认分支 | v1.0.1，保留文字解题流程，新增按需 SVG 与可编辑 CDXML。 |
+| 历史版本和实验 | v1.0.0 标签对应文字发布。v1.1、E1a/E1b 保留各自的实验配置和成绩。已报告的 DeepSeek 评测没有完整通过的 CDXML 交付。 |
 | 开发方向 | 改进中间体与箭头反馈、扩大程序可验证的化学范围并使用新留出题评估。 |
 | 已归档或关闭 | RAG、SFT、LoRA、多专家路由和旧网页流程。 |
 

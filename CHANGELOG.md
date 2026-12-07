@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.1 · On-demand drawing and editable ChemDraw export
+
+- Restore and extend the original RDKit-based mechanism renderer. SVG and native CDXML share mapped fragment and curved-arrow geometry.
+- Add local molecule drawing, single-step and full SVG, editable CDXML, and CDXML replay-bound verification to Python, CLI and MCP.
+- Keep written answers first. Formal artifacts require verified sessions, while explicitly requested SVG drafts are marked.
+- Add original offline examples, rendered files and focused compatibility checks.
+
 ## MechWeave documentation
 
 OrgSyn-DS now uses the MechWeave project name. The repository includes a bilingual technical overview, execution and workflow diagrams, the actual tool list, and the historical benchmark with both gains and regressions. Existing package, module, CLI, MCP, and Skill identifiers continue to serve v1.0.0.

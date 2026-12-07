@@ -1,6 +1,6 @@
 # MechWeave architecture
 
-The v1.0.0 [overview diagram](../README.en.md#architecture) shows the released host workflow. The same core is called by MCP, CLI and Python. The host decides which route to submit and explains chemical choices to the reader.
+The [overview diagram](../README.md#技术架构) shows the released host workflow. The same core is called by MCP, CLI and Python. The host decides which route to submit and explains chemical choices to the reader.
 
 ## Electron-flow execution
 
@@ -39,3 +39,21 @@ flowchart LR
 The rules in [candidates.py](../src/orgsyn_ds/candidates.py) cover bounded cases such as paired proton transfer, primary substitution, supported carbonyl additions, terminal elimination and selected leaving-group or redistribution steps. Candidate identity is determined independently of the host response. [search.py](../src/orgsyn_ds/search.py) replays submitted paths, ranks them against validation and path evidence, and expands a supplied frontier. The host decides whether to adopt any local suggestion.
 
 The v1.1 experiment adds conditional automatic triggering and an answer checkpoint that can retain a public draft under interruption. Those nodes are outside the v1.0.0 diagrams. [Version and interface mapping](development.md#versions-and-interfaces)
+
+## Optional drawing after the written answer
+
+```mermaid
+flowchart LR
+    A["Written answer and selected replay session"] --> B{"User requests a figure"}
+    B -->|Yes| C["Restore journal and recalculate validation"]
+    C -->|Verified| D["RDKit depiction and shared arrow geometry"]
+    C -->|Explicit draft request| S["Watermarked SVG only"]
+    D --> E["SVG preview"]
+    D --> F["Editable CDXML objects"]
+    F --> G["Mapped graph, stereo, arrows and text readback"]
+    E --> H["Local artifact and replay manifest"]
+    G --> H
+    S --> H
+```
+
+The renderer consumes actual before/after states and stage captions. Its layout decisions never feed back into the chemical candidate. [Drawing module and verification](rendering.md)
