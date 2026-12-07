@@ -82,7 +82,7 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 .\.venv\Scripts\python.exe examples/render_demo.py
 ```
 
-绘图覆盖现有回放轨迹中的双电子箭头、显式氢、形式电荷、同位素和常用立体键。标有 `DRAFT` 的 SVG 可用于查看仍待复核的轨迹。鱼钩箭头和复杂配位超出当前绘图验收范围。现有示例通过程序回读，ChemDraw 桌面端原生编辑未完成验收。
+绘图覆盖现有回放轨迹中的双电子箭头、显式氢、形式电荷、同位素和常用立体键。标有 `DRAFT` 的 SVG 可用于查看仍待复核的轨迹。鱼钩箭头和复杂配位超出当前绘图验收范围。示例通过程序回读，已在 ChemDraw 22.2 中打开、单独移动弯箭头并另存。另存时 ChemDraw 可能写入附加的反应记录。 [桌面验收结果](docs/rendering.md#chemdraw-桌面验收)
 
 ## 历史评测
 

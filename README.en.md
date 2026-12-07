@@ -72,7 +72,7 @@ The Skill finishes the written answer first. Ask Harness for a figure, an editab
 
 [Molecule SVG](examples/figures/molecule.svg) · [Single-step SVG](examples/figures/mechanism-step.svg) · [Full SVG](examples/figures/mechanism.svg) · [Editable CDXML](examples/figures/mechanism.cdxml)
 
-Run `python examples/render_demo.py` from the installed checkout to reproduce the figures without an API key. The native CDXML contains editable molecular graphs, reaction arrows, curved arrows and text. Software readback passes for the included example. Native desktop editing remains unverified. [Tool contracts](docs/tools.md) · [Rendering limits and verification](docs/rendering.md)
+Run `python examples/render_demo.py` from the installed checkout to reproduce the figures without an API key. The native CDXML contains editable molecular graphs, reaction arrows, curved arrows and text. The included example passed software readback. ChemDraw 22.2 opened it and saved a separately edited curved arrow. ChemDraw added reaction records during Save As. [Tool contracts](docs/tools.md) · [Rendering limits and verification](docs/rendering.md)
 
 ## Historical evaluation
 
