@@ -86,6 +86,8 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 
 ## Security & Trust
 
+[![CI](https://github.com/Twilight-0419/mechweave/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Twilight-0419/mechweave/actions/workflows/ci.yml)
+
 19 个 MCP 工具通过 `tools/list` 发布四项行为注解。MCP 只处理提交内容和受限本机目录内的内容 ID。会话、候选和图件按内容保存。工具不会调用外部模型，DeepSeek API Key 由 Harness 自行管理。离线测试检查输入范围、会话绑定、机理回放与导出文件。回放通过只说明所提交的步骤满足已实现的检查条件。 [安全政策](SECURITY.md) · [审计](docs/security-audit.md) · [工具行为](docs/tools.md#security-annotations)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/twilight-0419/mechweave)](https://m8ven.ai/mcp/twilight-0419/mechweave?s=readme)

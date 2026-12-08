@@ -18,12 +18,16 @@
 - 参数限制在解码后生效。stdio 宿主应限制原始消息体和进程资源、作业频率及累计磁盘使用。原生 RDKit/二进制 CDX 未经独立漏洞研究或持续模糊测试。可选固定源码及 DeepSeek Harness 的第三方安全评估单列。
 - 项目缺少统一许可证授权。第三方依赖按各自的许可证分发。 [归属](../THIRD_PARTY_NOTICES.md)
 
-## 本机验证
+## 测试验证
 
 Python 3.13 上共运行 15 项离线测试，14 项通过。当前 Windows 账号不能创建常规目录符号链接，该测试跳过。另用 Windows junction 验证了导出目录重解析点会被拒绝，目标目录未被写入。覆盖工具测得 Python 行覆盖率为 63%。覆盖率分母包含本轮保持冻结策略的化学规则。
+
+工程升级提交 `5193375` 通过 GitHub Actions 的 Python 3.11 和 3.13 检查，以及默认 MCP 运行依赖公告检查。 [CI 运行](https://github.com/Twilight-0419/mechweave/actions/runs/48010194779)
 
 ## 第三方收录
 
 2026-12-08 核对 M8ven 的公开索引时，MechWeave 为 **C · Emerging**，报告扫描于 **2026-12-05**，提交是 `377f1e8`。该快照只识别出一个工具，早于公开仓库的绘图测试和本次行为注解。页面显示未认领，Live 未连接。“Verified Publisher” 需要确认收件邮箱，并按官网指引向仓库提交其指定的归属证明。公开分数徽章用于显示 M8ven 的独立索引结果。
 
-M8ven 对 Connect Live 公布两档只读权限。Monitor 读取仓库元数据及依赖信息，Verify 另读文件内容。安装前由仓库所有者在 GitHub 审核完整权限和仓库范围。 [MechWeave 公示](https://m8ven.ai/mcp/twilight-0419/mechweave) · [官方提交与认证说明](https://m8ven.ai/verified/submit) · [数据处理和权限](https://m8ven.ai/connect/data-handling)
+M8ven 说明 Monitor 使用元数据和依赖信息，Verify 另读文件。GitHub 上应用 `m8ven-verify` 的公开权限配置列出四项只读权限，即仓库内容、仓库元数据、漏洞告警和账户邮箱，订阅 `push`、`repository`、`dependabot_alert` 事件。安装前需要在 GitHub 审核授权界面、账户权限和所选仓库。 [GitHub App 公开配置](https://api.github.com/apps/m8ven-verify) · [数据处理和权限](https://m8ven.ai/connect/data-handling)
+
+公开查分接口仍返回 C。没有找到针对这条现有未认领记录的免授权重扫入口。官网说明已有记录通过邮箱管理，或经授权接入持续扫描。未安装或授权 GitHub App。 [MechWeave 公示](https://m8ven.ai/mcp/twilight-0419/mechweave) · [官方提交与认证说明](https://m8ven.ai/verified/submit)

@@ -76,6 +76,8 @@ Run `python examples/render_demo.py` from the installed checkout to reproduce th
 
 ## Security & Trust
 
+[![CI](https://github.com/Twilight-0419/mechweave/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Twilight-0419/mechweave/actions/workflows/ci.yml)
+
 All 19 MCP tools declare four behavioral hints in `tools/list`. The stdio server accepts inline data or content IDs from the operator's local directory. It makes no model requests. Offline tests cover state binding, input limits, replay and export. Passing replay establishes only the checks implemented by the toolkit. [Security policy](SECURITY.md) · [Audit](docs/security-audit.md) · [Tool behavior](docs/tools.md#security-annotations)
 
 [![M8ven Score](https://m8ven.ai/badge/mcp/twilight-0419/mechweave)](https://m8ven.ai/mcp/twilight-0419/mechweave?s=readme)
