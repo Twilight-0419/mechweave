@@ -1,5 +1,12 @@
 # Changelog
 
+## v1.0.2 · MCP security and repository checks
+
+- Declare real MCP tool effects and test the published stdio contract.
+- Bound inputs, harden local artifact operations and isolate immutable candidate report versions.
+- Keep MCP inspection calls free of persisted audit records. Preserve optional local CLI/Python auditing.
+- Add GitHub Actions, security policy, contributor guide and audited public test fixtures.
+
 ## v1.0.1 · On-demand drawing and editable ChemDraw export
 
 - Restore and extend the original RDKit-based mechanism renderer. SVG and native CDXML share mapped fragment and curved-arrow geometry.

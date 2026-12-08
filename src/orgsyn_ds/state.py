@@ -21,6 +21,15 @@ from .engine.route_metadata import PROFILE_AGENTS
 from .contracts import Action, Reaction, SessionJournal, ToolIssue
 
 
+def validate_question_structures(problem):
+    for part in ((*problem.reactants, *problem.agents), problem.products):
+        atoms = 0
+        for value in part:
+            atoms += parse_smiles(value).GetNumAtoms()
+            if atoms > 240:
+                raise ToolIssue("atom_limit", "A reaction side supports at most 240 input atoms.")
+
+
 def parse_reaction(*, reaction=None, smiles=None, cdxml=None, cdx_base64=None, condition_note=""):
     if sum(item is not None for item in (reaction, smiles, cdxml, cdx_base64)) != 1:
         raise ToolIssue("input_source", "Provide one reaction object, SMILES, CDXML text or CDX in base64.")
@@ -49,8 +58,7 @@ def parse_reaction(*, reaction=None, smiles=None, cdxml=None, cdx_base64=None, c
                               condition_note=condition_note or r["conditions"],
                               condition_source="text" if condition_note else "chemdraw") for r in rows]
     for problem in questions:
-        for value in [*problem.reactants, *problem.agents, *problem.products]:
-            parse_smiles(value)
+        validate_question_structures(problem)
     return questions
 
 
@@ -60,6 +68,7 @@ def context_for(problem):
 
 
 def identify(problem):
+    validate_question_structures(problem)
     context = context_for(problem)
     rule = classify(problem, context)
     route = find_route(problem, context)
@@ -204,10 +213,13 @@ class Lane:
 
 
 def start(problem):
+    validate_question_structures(problem)
     context = context_for(problem)
     if len(context["stages"]) > 8 or problem.stop_stage is not None and problem.stop_stage > max(1, len(context["stages"])):
         raise ToolIssue("stage_limit", "The declared stop must be within the supported eight-stage question inventory.")
     ready, notice = prepare_inventory(problem, context)
+    if sum(parse_smiles(row["mapped_smiles"]).GetNumAtoms() for phase in ready.stages for row in phase) > 720:
+        raise ToolIssue("inventory_atom_limit", "The staged inventory exceeds 720 mapped atoms.")
     lane = Lane(problem, context, ReactionState(ready), [], [], [], notice)
     lane.advance(1)
     return lane

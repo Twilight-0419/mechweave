@@ -37,6 +37,15 @@ def parse_document(data, root_tag):
     if root.tag != root_tag:
         raise ToolIssue("invalid_cdxml" if root_tag == "CDXML" else "renderer_failed",
                         f"The expected {root_tag} root is absent.")
+    if root_tag.endswith("}svg"):
+        for item in root.iter():
+            if item.tag.rsplit("}", 1)[-1] not in {
+                "svg", "g", "rect", "path", "text", "line", "polygon", "circle", "ellipse", "polyline", "title", "desc",
+            }:
+                raise ToolIssue("renderer_failed", "The SVG contains an unsupported element.")
+            for name, value in item.attrib.items():
+                if name.rsplit("}", 1)[-1].casefold().startswith(("on", "href")) or "url(" in value.casefold():
+                    raise ToolIssue("renderer_failed", "The SVG contains an active or linked reference.")
     return root
 
 
@@ -158,20 +167,20 @@ def supported_steps(lane, steps, *, native):
 class RenderStore:
     """Local artifacts addressed by content. Trajectories come only from the runtime journal."""
 
-    def __init__(self, directory, load_session, write):
-        self.directory = directory / "exports"
+    def __init__(self, store, load_session):
+        self.store = store
         self.load_session = load_session
-        self.write = write
 
     def save(self, data, format, metadata):
         file_id = digest(data)
         artifact = {"renderer_version": RENDERER_VERSION, "format": format, "sha256": file_id, **metadata}
         manifest = json.dumps(artifact, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
         artifact_id = digest(manifest)
-        path = self.directory / f"{file_id}.{format}"
-        manifest_path = self.directory / f"{artifact_id}.json"
-        self.write(path, data)
-        self.write(manifest_path, manifest)
+        name, manifest_name = f"{file_id}.{format}", f"{artifact_id}.json"
+        self.store.write("exports", name, data)
+        self.store.write("exports", manifest_name, manifest)
+        path = self.store.path("exports", name)
+        manifest_path = self.store.path("exports", manifest_name)
         return {"artifact_id": artifact_id, "path": str(path), "manifest_path": str(manifest_path),
                 **{k: v for k, v in artifact.items() if k not in {"atlas", "replayed_steps"}}}
 
@@ -238,20 +247,21 @@ class RenderStore:
     def validate_cdxml(self, artifact_id):
         if not isinstance(artifact_id, str) or not re.fullmatch(r"[a-f0-9]{64}", artifact_id):
             raise ToolIssue("invalid_artifact_id", "Use an artifact ID returned by export-cdxml.")
-        path = self.directory / f"{artifact_id}.json"
-        if not path.is_file():
-            raise ToolIssue("render_artifact_not_found", "No local manifest exists with that artifact ID.")
-        data = path.read_bytes()
+        try:
+            data = self.store.read("exports", f"{artifact_id}.json")
+        except FileNotFoundError as error:
+            raise ToolIssue("render_artifact_not_found", "No local manifest exists with that artifact ID.") from error
         if digest(data) != artifact_id:
             raise ToolIssue("artifact_integrity", "The export manifest changed after it was written.")
         artifact = json.loads(data)
         if artifact["format"] != "cdxml":
             raise ToolIssue("invalid_cdxml_artifact", "The artifact is not a CDXML export.")
-        file = self.directory / f"{artifact['sha256']}.cdxml"
-        if not file.is_file():
-            raise ToolIssue("render_artifact_not_found", "The manifest exists but its CDXML file is missing.")
-        with file.open("rb") as source:
-            data = source.read(MAX_UPLOAD + 1)
+        name = f"{artifact['sha256']}.cdxml"
+        file = self.store.path("exports", name)
+        try:
+            data = self.store.read("exports", name, limit=MAX_UPLOAD)
+        except FileNotFoundError as error:
+            raise ToolIssue("render_artifact_not_found", "The manifest exists but its CDXML file is missing.") from error
         readback = audit_cdxml(data, artifact["replayed_steps"], artifact["atlas"])
         if digest(data) != artifact["sha256"]:
             raise ToolIssue("artifact_integrity", "The native objects still match, but file bytes were changed.")

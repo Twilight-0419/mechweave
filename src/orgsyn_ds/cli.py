@@ -4,6 +4,7 @@ import argparse
 from base64 import b64encode
 import json
 from pathlib import Path
+import stat
 import sys
 
 from .engine.chemdraw import MAX_UPLOAD
@@ -43,6 +44,8 @@ def read_input(filename, limit):
         path = Path(filename).expanduser().resolve()
         if {part.casefold() for part in path.parts} & {"private", "reference_answers", "benchmark_reference_review"}:
             raise ToolIssue("restricted_input_source", "Supply only the question or a candidate you authored.")
+        if not stat.S_ISREG(path.stat().st_mode):
+            raise ToolIssue("restricted_input_source", "The CLI input must be a regular file.")
         with path.open("rb") as reader:
             data = reader.read(limit + 1)
     if len(data) > limit:

@@ -33,3 +33,8 @@ outputs/
 *.local.yaml
 *.local.json
 .DS_Store
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.ruff_cache/

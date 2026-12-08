@@ -2,14 +2,42 @@
 
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema
+from pydantic import BaseModel, ConfigDict, Field, WithJsonSchema, model_validator
 
-from .contracts import Action, Candidate, Digest, Reaction, SessionJournal
+from .contracts import Action, Candidate, Digest, Reaction, SessionJournal, Smiles, ToolIssue
+from .engine.chemdraw import MAX_UPLOAD
 from .engine.mechanism_ir import MechanismIR
+
+
+def bound_payload(value):
+    """Bound decoded JSON before nested schema validation or input logging."""
+    remaining = 3 * 1024 * 1024
+    pending = [(value, 0)]
+    nodes = 0
+    while pending:
+        item, depth = pending.pop()
+        nodes += 1
+        if depth > 32 or nodes > 25000:
+            raise ToolIssue("payload_limit", "The tool payload is too nested or contains too many fields.")
+        if isinstance(item, str):
+            remaining -= len(item)
+            if remaining < 0 or any(0xD800 <= ord(char) <= 0xDFFF for char in item):
+                raise ToolIssue("payload_limit", "The tool payload exceeds the text limit or contains invalid Unicode.")
+        elif isinstance(item, (dict, list, tuple)):
+            if len(item) > 25000 - nodes:
+                raise ToolIssue("payload_limit", "The tool payload contains too many fields.")
+            values = [*item, *item.values()] if isinstance(item, dict) else item
+            pending.extend((child, depth + 1) for child in values)
 
 
 class Payload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
+
+    @model_validator(mode="before")
+    @classmethod
+    def limit_decoded_json(cls, value):
+        bound_payload(value)
+        return value
 
 
 def inline_contract(model):
@@ -35,10 +63,10 @@ CandidateInput = Annotated[dict[str, Any], WithJsonSchema(inline_contract(Candid
 
 class Parse(Payload):
     reaction: Reaction | None = None
-    smiles: str | None = None
-    cdxml: str | None = None
-    cdx_base64: str | None = None
-    condition_note: str = ""
+    smiles: Annotated[str, Field(max_length=12000)] | None = None
+    cdxml: Annotated[str, Field(max_length=MAX_UPLOAD)] | None = None
+    cdx_base64: Annotated[str, Field(max_length=4 * ((MAX_UPLOAD + 2) // 3))] | None = None
+    condition_note: Annotated[str, Field(max_length=1500)] = ""
 
 
 class Question(Payload):
@@ -73,7 +101,7 @@ class ReplayStep(Session):
 
 
 class Completion(Session):
-    hypothesis: Annotated[list[str], Field(max_length=12)] | None = None
+    hypothesis: Annotated[list[Smiles], Field(max_length=12)] | None = None
 
 
 class Validate(Completion):
@@ -104,7 +132,7 @@ class Expand(Payload):
 class Propose(Session):
     attempted_action: dict[str, Any] | None = None
     repair_round: Annotated[int, Field(ge=0, le=4)] = 0
-    rule_ids: Annotated[list[str], Field(min_length=1, max_length=6)] | None = None
+    rule_ids: Annotated[list[Annotated[str, Field(max_length=96)]], Field(min_length=1, max_length=6)] | None = None
     include_rules: bool = False
 
 

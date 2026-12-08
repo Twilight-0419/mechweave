@@ -6,7 +6,6 @@ import json
 import os
 from pathlib import Path
 import re
-from tempfile import NamedTemporaryFile
 from uuid import uuid4
 
 from .engine.codex_chem import COMMIT
@@ -18,8 +17,9 @@ from .contracts import Action, Reaction, SessionJournal, ToolIssue, VALIDATION_V
 from .candidates import REGISTRY, propose_local_candidates
 from .rendering import RenderStore
 from .search import expand, rank_candidates
-from .schema import SCHEMAS
+from .schema import SCHEMAS, bound_payload
 from .settings import Settings
+from .storage import LocalStore
 from .state import available_actions, identify, parse_reaction, restore, start
 from .validation import completion, diagnose_candidate, proton_report, validate
 
@@ -37,40 +37,35 @@ def endpoint_hypothesis(value):
     return value
 
 
-def artifact_write(path, data):
-    path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, delete=False) as temp:
-        temp.write(data)
-    scratch = Path(temp.name)
-    try:
-        os.replace(scratch, path)
-    finally:
-        scratch.unlink(missing_ok=True)
-
-
 class ToolRuntime:
     """The work directory is operator configuration, never a tool argument."""
 
     def __init__(self, directory=None, *, full_audit=None, settings=None):
-        self.directory = Path(directory or os.environ.get("ORGSYN_DS_SESSION_DIR") or
-                              Path.home() / ".orgsyn-ds").expanduser().resolve()
+        self.store = LocalStore(directory or os.environ.get("ORGSYN_DS_SESSION_DIR") or Path.home() / ".orgsyn-ds")
+        self.directory = self.store.root
         self.full_audit = (os.environ.get("ORGSYN_DS_LOG_PAYLOADS") == "1" if full_audit is None else full_audit)
         config = os.environ.get("ORGSYN_DS_CONFIG")
-        self.settings = settings or (Settings.model_validate_json(Path(config).read_bytes()) if config else Settings())
+        if settings is None and config:
+            with Path(config).open("rb") as source:
+                data = source.read(16385)
+            if len(data) > 16384:
+                raise ToolIssue("config_size", "The operator settings file exceeds 16 KiB.")
+            settings = Settings.model_validate_json(data)
+        self.settings = settings or Settings()
 
     def save(self, lane, *, details=False):
         data = encode(lane.journal().model_dump(mode="json")).encode()
         identity = sha256(data).hexdigest()
-        artifact_write(self.directory / "sessions" / f"{identity}.json", data)
+        self.store.write("sessions", f"{identity}.json", data)
         return {"session_id": identity, **lane.describe(details=details)}
 
     def load(self, session_id):
         if not isinstance(session_id, str) or re.fullmatch(r"[a-f0-9]{64}", session_id) is None:
             raise ToolIssue("invalid_session_id", "Use the session ID returned by a state tool.")
-        path = self.directory / "sessions" / f"{session_id}.json"
-        if not path.is_file():
-            raise ToolIssue("session_not_found", "The session is not in this runtime's state directory.")
-        data = path.read_bytes()
+        try:
+            data = self.store.read("sessions", f"{session_id}.json")
+        except FileNotFoundError as error:
+            raise ToolIssue("session_not_found", "The session is not in this runtime's state directory.") from error
         if sha256(data).hexdigest() != session_id:
             raise ToolIssue("session_integrity", "The journal does not match its content ID.")
         return restore(SessionJournal.model_validate_json(data))
@@ -109,13 +104,12 @@ class ToolRuntime:
 
     def submission(self, session, body, result=None):
         entry = {"source": "host_submission", "parent_session_id": session, "candidate": body}
-        digest = sha256(encode(entry).encode()).hexdigest()
-        path = self.directory / "candidates" / f"{digest}.json"
         if result is not None:
             entry["result"] = result
-        if result is not None or not path.exists():
-            artifact_write(path, encode(entry).encode())
-        return digest
+        data = encode(entry).encode()
+        identity = sha256(data).hexdigest()
+        self.store.write("candidates", f"{identity}.json", data)
+        return identity
 
     def present_candidate(self, row, *, details=False):
         if lane := row.pop("lane", None):
@@ -136,10 +130,9 @@ class ToolRuntime:
         if (candidate is None) == (mechanism_ir is None):
             raise ToolIssue("candidate_source", "Provide one action candidate or a Mechanism IR.")
         original = {"mechanism_ir": mechanism_ir} if mechanism_ir is not None else candidate
-        submission_id = self.submission(session_id, original)
+        lane = self.load(session_id)
         if mechanism_ir is not None:
             ir = MechanismIR.model_validate(mechanism_ir)
-            lane = self.load(session_id)
             ready = lane.state.ready
 
             def mapped_side(smiles):
@@ -156,7 +149,7 @@ class ToolRuntime:
                                     stage=position)
             candidate = {"id": ir.candidate_id, "actions": [{"stage": step.stage_id, "ir_step": step.model_dump(mode="json")}
                                                            for stage in ir.stages for step in stage.steps]}
-        result, = rank_candidates(self.load(session_id), [candidate])
+        result, = rank_candidates(lane, [candidate])
         if lane := result.get("lane"):
             if hypothesis is not None or differential:
                 result["validation"] = validate(lane, hypothesis=endpoint_hypothesis(hypothesis), differential=differential)
@@ -165,9 +158,8 @@ class ToolRuntime:
                                         "post_state_hash": s["post_state_hash"]} for s in lane.records]
             if details:
                 result.update(steps=lane.records, mechanism_ir=lane.ir(result["id"]).model_dump(mode="json"))
-        result["submission_id"] = submission_id
         self.present_candidate(result, details=details)
-        self.submission(session_id, original, result)
+        result["submission_id"] = self.submission(session_id, original, result)
         return result
 
     def expand(self, frontier, width=None, search_depth=1):
@@ -187,40 +179,52 @@ class ToolRuntime:
         for proposal in proposals:
             proposal["source"] = "deterministic_local_rule"
             proposal["successor"] = self.save(proposal.pop("lane"))
-            artifact_write(self.directory / "generated" / f"{proposal['candidate_id']}.json", encode(proposal).encode())
+            data = encode(proposal).encode()
+            self.store.write("generated", f"{sha256(data).hexdigest()}.json", data)
         return {"candidates": proposals, "rejected": rejected, "limits": self.settings.model_dump(),
                 **({"rules": [r.describe() for r in REGISTRY]} if include_rules else {})}
 
     def execute(self, tool, payload, *, channel="python"):
         call_id = uuid4().hex
-        request = encode(payload)
+        request = None
         try:
             if tool in SCHEMAS:
-                payload = SCHEMAS[tool].model_validate(payload).model_dump(mode="json", exclude_none=True, exclude_unset=True)
+                validated = SCHEMAS[tool].model_validate(payload)
+                if channel != "mcp":
+                    request = encode(payload)
+                payload = validated.model_dump(mode="json", exclude_none=True, exclude_unset=True)
+            else:
+                bound_payload(payload)
             result = self._route(tool, payload)
             envelope = {"ok": True, "result": result}
-        except (ValueError, OSError, RuntimeError, TypeError, KeyError) as error:
+        except OSError:
+            envelope = {"ok": False, "error": {"code": "storage_unavailable", "message": "Local operation failed."}}
+        except (ValueError, RuntimeError, TypeError, KeyError) as error:
             envelope = {"ok": False, "error": diagnose(error)}
+        if channel == "mcp":
+            return {**envelope, "call_id": call_id, "tool_version": VERSION}
         response = encode(envelope)
         metadata = {"call_id": call_id, "tool": tool, "tool_version": VERSION, "host_channel": channel,
                     "at_utc": datetime.now(timezone.utc).isoformat(), "rag_enabled": self.settings.rag_enabled,
                     "run_config": self.settings.model_dump(),
                     "validation_version": VALIDATION_VERSION, "differential_commit": COMMIT,
                     "rdkit_version": rdBase.rdkitVersion, "internal_model_calls": 0, "ok": envelope["ok"],
-                    "input_sha256": sha256(request.encode()).hexdigest(), "output_sha256": sha256(response.encode()).hexdigest()}
-        if self.full_audit:
+                    "input_sha256": sha256(request.encode()).hexdigest() if request is not None else None,
+                    "output_sha256": sha256(response.encode()).hexdigest()}
+        if self.full_audit and request is not None:
             metadata.update(input=payload, output=envelope)
         if not envelope["ok"]:
             metadata["failure_code"] = envelope["error"]["code"]
         try:
-            artifact_write(self.directory / "audit" / f"{call_id}.json", encode(metadata).encode())
-        except OSError as error:
-            return {"ok": False, "call_id": call_id, "error": {"code": "audit_write_failed", "message": str(error)}}
+            self.store.write("audit", f"{call_id}.json", encode(metadata).encode())
+        except (OSError, ToolIssue):
+            return {"ok": False, "call_id": call_id, "error": {"code": "audit_write_failed",
+                                                               "message": "Could not save the local audit record."}}
         return {**envelope, "call_id": call_id, "tool_version": VERSION}
 
     def _route(self, tool, payload):
         if tool in {"render-molecule", "render", "export-cdxml", "validate-cdxml"}:
-            exports = RenderStore(self.directory, self.load, artifact_write)
+            exports = RenderStore(self.store, self.load)
             if tool == "render-molecule":
                 return exports.molecule(**payload)
             if tool == "validate-cdxml":
@@ -256,7 +260,13 @@ class ToolRuntime:
             if identity := payload.get("submission_id"):
                 if not re.fullmatch(r"[a-f0-9]{64}", identity):
                     raise ToolIssue("invalid_submission_id", "Use the submitted ID returned by replay-mechanism.")
-                data = json.loads((self.directory / "candidates" / f"{identity}.json").read_bytes())
+                try:
+                    raw = self.store.read("candidates", f"{identity}.json")
+                except FileNotFoundError as error:
+                    raise ToolIssue("submission_not_found", "The submission is not in this runtime.") from error
+                if sha256(raw).hexdigest() != identity:
+                    raise ToolIssue("submission_integrity", "The submission does not match its content ID.")
+                data = json.loads(raw)
                 if data["parent_session_id"] != payload["session_id"]:
                     raise ToolIssue("submission_state_mismatch", "Use the original parent session for this submission.")
                 result = data.get("result", {})

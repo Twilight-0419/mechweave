@@ -74,6 +74,14 @@ The Skill finishes the written answer first. Ask Harness for a figure, an editab
 
 Run `python examples/render_demo.py` from the installed checkout to reproduce the figures without an API key. The native CDXML contains editable molecular graphs, reaction arrows, curved arrows and text. The included example passed software readback. ChemDraw 22.2 opened it and saved a separately edited curved arrow. ChemDraw added reaction records during Save As. [Tool contracts](docs/tools.md) · [Rendering limits and verification](docs/rendering.md)
 
+## Security & Trust
+
+All 19 MCP tools declare four behavioral hints in `tools/list`. The stdio server accepts inline data or content IDs from the operator's local directory. It makes no model requests. Offline tests cover state binding, input limits, replay and export. Passing replay establishes only the checks implemented by the toolkit. [Security policy](SECURITY.md) · [Audit](docs/security-audit.md) · [Tool behavior](docs/tools.md#security-annotations)
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/twilight-0419/mechweave)](https://m8ven.ai/mcp/twilight-0419/mechweave?s=readme)
+
+This badge links to M8ven's third-party index. The scan date and commit on the listing define its scope.
+
 ## Historical evaluation
 
 Sixty problems, with 20 at each difficulty. The original archived paired run used DeepSeek Flash with low reasoning. Only v1.1 was newly executed in the follow-up. The displayed scores are historical and precede the branding update.
@@ -92,7 +100,7 @@ The original v1.0 pair showed a 10 percentage point increase in full correctness
 
 | Status | Scope |
 | --- | --- |
-| Current default branch | v1.0.1. Keeps the written workflow and adds on-demand SVG and editable CDXML. |
+| Current default branch | v1.0.2. Written mechanisms, on-demand drawing, MCP annotations and offline CI. |
 | Historical | The `v1.0.0` tag is the text-only release. Local v1.1 and the diagnostic experiments remain separate. The historical DeepSeek benchmark produced zero fully accepted CDXML deliverables. |
 | Under development | Stronger intermediate-level feedback, selective chemistry coverage, and prospective held-out evaluation. |
 | Archived or disabled | RAG, SFT, LoRA, multi-agent expert routing and the legacy web workflow. |

@@ -137,10 +137,24 @@ class RenderTest(unittest.TestCase):
                                            env={**os.environ, "ORGSYN_DS_SESSION_DIR": str(self.runtime.directory)})
             async with stdio_client(server) as (read, write), ClientSession(read, write) as client:
                 await client.initialize()
-                tools = {entry.name for entry in (await client.list_tools()).tools}
+                declared = {entry.name: entry for entry in (await client.list_tools()).tools}
+                tools = set(declared)
                 self.assertEqual(len(tools), 19)
                 self.assertTrue({"orgsyn_render_molecule", "orgsyn_render_mechanism", "orgsyn_export_cdxml",
                                  "orgsyn_validate_cdxml", "orgsyn_replay_mechanism"} <= tools)
+                read_only = {
+                    "orgsyn_identify_reaction", "orgsyn_get_state", "orgsyn_get_available_actions",
+                    "orgsyn_validate_mechanism", "orgsyn_audit_proton_transfer", "orgsyn_diagnose_failure",
+                    "orgsyn_check_completion", "orgsyn_validate_cdxml",
+                }
+                for name, entry in declared.items():
+                    with self.subTest(tool=name):
+                        expected = {"readOnlyHint": name in read_only, "destructiveHint": False,
+                                    "idempotentHint": True, "openWorldHint": False}
+                        self.assertEqual(entry.annotations.model_dump(exclude_none=True), expected)
+                        self.assertEqual(entry.inputSchema["required"], ["payload"])
+                bad = await client.call_tool("orgsyn_validate_cdxml", {"payload": {"path": "../out.cdxml"}})
+                self.assertTrue(bad.isError)
                 reply = await client.call_tool("orgsyn_export_cdxml", {"payload": {"session_id": self.trajectory}})
                 self.assertFalse(reply.isError)
                 self.assertTrue(reply.structuredContent["ok"])

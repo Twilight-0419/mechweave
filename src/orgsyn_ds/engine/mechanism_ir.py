@@ -24,9 +24,9 @@ class StepIR(BaseModel):
     model_config = ConfigDict(extra="forbid")
     step_id: PositiveID
     stage_id: PositiveID
-    electron_flow: Annotated[tuple[ModelArrow, ...], Field(min_length=1)]
-    title: str = ""
-    explanation: str = ""
+    electron_flow: Annotated[tuple[ModelArrow, ...], Field(min_length=1, max_length=12)]
+    title: Annotated[str, Field(max_length=300)] = ""
+    explanation: Annotated[str, Field(max_length=5000)] = ""
     kekulize: bool = False
     diels_stereo: dict | None = None
     sn2_stereo: tuple[int, int, int] | None = None
@@ -37,17 +37,17 @@ class StepIR(BaseModel):
 
 
 class StageIR(BaseModel):
-    stage_id: PositiveID
-    added_species: str = ""
-    removed_maps: tuple[PositiveID, ...] = ()
-    steps: Annotated[tuple[StepIR, ...], Field(min_length=1)]
+    stage_id: Annotated[PositiveID, Field(le=8)]
+    added_species: Annotated[str, Field(max_length=12000)] = ""
+    removed_maps: Annotated[tuple[PositiveID, ...], Field(max_length=512)] = ()
+    steps: Annotated[tuple[StepIR, ...], Field(min_length=1, max_length=24)]
 
 
 class MechanismIR(BaseModel):
     version: Literal["orgsyn-mechanism-v1"] = IR_VERSION
-    candidate_id: str
+    candidate_id: Annotated[str, Field(min_length=1, max_length=96)]
     origin: Literal["template", "expert_template", "expert_open"]
-    stages: Annotated[tuple[StageIR, ...], Field(min_length=1)]
+    stages: Annotated[tuple[StageIR, ...], Field(min_length=1, max_length=8)]
     evidence_ids: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     missing_information: tuple[str, ...] = ()
@@ -56,7 +56,7 @@ class MechanismIR(BaseModel):
     def ordered(self):
         stages = [stage.stage_id for stage in self.stages]
         steps = [step.step_id for stage in self.stages for step in stage.steps]
-        if stages != sorted(set(stages)) or steps != list(range(1, len(steps) + 1)):
+        if len(steps) > 24 or stages != sorted(set(stages)) or steps != list(range(1, len(steps) + 1)):
             raise ValueError("IR needs ordered stages and consecutive step IDs.")
         if any(step.stage_id != stage.stage_id for stage in self.stages for step in stage.steps):
             raise ValueError("An IR step cannot refer to a different stage inventory.")

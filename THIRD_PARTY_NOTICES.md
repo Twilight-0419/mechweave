@@ -15,3 +15,5 @@ Dependencies are obtained through their respective package managers. The upstrea
 The renderer reuses original OrgSyn Python code and calls the installed RDKit APIs. Native CDXML writing requires an RDKit build with ChemDraw CDX/CDXML support. No ChemDraw binaries, runtime or ChemDoodle resources are included here. Codex Organic Chem's layout and audit code was consulted for the design. Its pinned Python package remains an optional dependency for differential validation. [Render design and fixed source](docs/rendering.md)
 
 随附声明适用于所列第三方组件。MechWeave 自有源码的项目级许可证尚未选定。
+
+CI uses development tools including [Ruff (MIT)](https://github.com/astral-sh/ruff/blob/main/LICENSE), [Bandit (Apache-2.0)](https://github.com/PyCQA/bandit/blob/main/LICENSE), [pip-audit (Apache-2.0)](https://github.com/pypa/pip-audit/blob/main/LICENSE), and [coverage.py (Apache-2.0)](https://github.com/nedbat/coveragepy/blob/master/LICENSE.txt). Their code is installed separately for verification.

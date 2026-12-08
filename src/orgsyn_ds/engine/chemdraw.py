@@ -13,6 +13,23 @@ from .conditions import condition_context, read_reagent_stages
 
 MAX_UPLOAD = 2 * 1024 * 1024
 MAX_MOLECULE_ATOMS = 120
+MAX_STEPS = 24
+
+
+def check_xml_budget(root):
+    seen_ids = set()
+    pending = [(root, 0)]
+    count = 0
+    while pending:
+        element, depth = pending.pop()
+        count += 1
+        if count > 8000 or depth > 32 or len(element.attrib) > 64:
+            raise ValueError("CDXML exceeds the local document complexity limit.")
+        if identifier := element.get("id"):
+            if identifier in seen_ids:
+                raise ValueError("CDXML object identifiers must be unique.")
+            seen_ids.add(identifier)
+        pending.extend((child, depth + 1) for child in element)
 
 
 def safe_tag(tag):
@@ -80,15 +97,20 @@ def read_chemdraw(data: bytes, file_format: str) -> list[dict]:
     explicit_steps = []
     if file_format == "cdxml":
         try:
-            root = safe_xml(data)
+            # Native ChemDraw emits a legacy DOCTYPE. Never resolve it and
+            # strip it entirely before handing normalized XML to RDKit.
+            root = safe_xml(data, forbid_entities=True, forbid_external=True)
         except (ET.ParseError, DefusedXmlException, ValueError) as error:
             raise ValueError("CDXML 格式异常，请在 ChemDraw 里重新保存后再上传。") from error
         if safe_tag(root.tag) != "CDXML":
             raise ValueError("该文件不是 ChemDraw CDXML。")
+        check_xml_budget(root)
         for item in root.iter():
             item.tag = safe_tag(item.tag)
         metadata = read_step_metadata(root)
         explicit_steps = explicit_mechanism_steps(root)
+        if len(explicit_steps) > MAX_STEPS or sum(1 for _ in root.iter("step")) > MAX_STEPS:
+            raise ValueError("The ChemDraw document contains too many reaction steps.")
         data = ET.tostring(root, encoding="utf-8", xml_declaration=True)
     elif not data.startswith(b"VjCD0100"):
         raise ValueError("文件头与 ChemDraw CDX 不符。")
@@ -105,6 +127,8 @@ def read_chemdraw(data: bytes, file_format: str) -> list[dict]:
                              if mol.HasProp("CDX_FRAG_ID")}
                 return list(mechanism_problems(explicit_steps, fragments, metadata))
             reactions = rdChemReactions.ReactionsFromCDXMLFile(str(filename), True, False)
+            if len(reactions) > MAX_STEPS:
+                raise ValueError("The ChemDraw document contains too many reactions.")
             fragments = {}
             if any(ids for _, ids in metadata.values()):
                 fragments = {

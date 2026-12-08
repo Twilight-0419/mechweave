@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_vali
 from .engine.mechanism_ir import StepIR
 from .engine.operations import Operation
 
-VERSION = "orgsyn-ds-1.0.1"
+VERSION = "orgsyn-ds-1.0.2"
 VALIDATION_VERSION = "orgsyn-ds-validation-v1"
 STATE_VERSION = "orgsyn-host-state-v1"
 Smiles = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=1600)]

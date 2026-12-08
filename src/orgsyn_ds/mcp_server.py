@@ -7,8 +7,35 @@ from .cli import TOOLS
 from .schema import SCHEMAS
 
 
+# (read only, destructive, idempotent, open world), scoped to MCP stdio.
+# Parsing uses a temporary ChemDraw input file. The remaining writes publish
+# immutable local records. Pure reads do not emit per-call audit files.
+TOOL_BEHAVIOR = {
+    "parse": (False, False, True, False),
+    "classify": (True, False, True, False),
+    "initialize-state": (False, False, True, False),
+    "state": (True, False, True, False),
+    "enter-stage": (False, False, True, False),
+    "available-actions": (True, False, True, False),
+    "replay-step": (False, False, True, False),
+    "replay-mechanism": (False, False, True, False),
+    "validate": (True, False, True, False),
+    "audit-proton": (True, False, True, False),
+    "rank": (False, False, True, False),
+    "expand": (False, False, True, False),
+    "propose-local-candidates": (False, False, True, False),
+    "diagnose": (True, False, True, False),
+    "check-completion": (True, False, True, False),
+    "render-molecule": (False, False, True, False),
+    "render": (False, False, True, False),
+    "export-cdxml": (False, False, True, False),
+    "validate-cdxml": (True, False, True, False),
+}
+
+
 def create_server(runtime=None):
     from mcp.server.fastmcp import FastMCP
+    from mcp.types import ToolAnnotations
 
     service = runtime or ToolRuntime()
     server = FastMCP("OrgSyn-DS", instructions=(
@@ -24,7 +51,10 @@ def create_server(runtime=None):
             data = payload if isinstance(payload, dict) else payload.model_dump(mode="json", exclude_none=True, exclude_unset=True)
             return service.execute(command, data, channel="mcp")
         run.__annotations__["payload"] = SCHEMAS[command]
-        server.tool(name=name, description=description)(run)
+        read_only, destructive, idempotent, open_world = TOOL_BEHAVIOR[command]
+        server.tool(name=name, description=description, annotations=ToolAnnotations(
+            readOnlyHint=read_only, destructiveHint=destructive, idempotentHint=idempotent, openWorldHint=open_world,
+        ))(run)
 
     for command, (name, description) in TOOLS.items():
         register(command, name, description)
@@ -32,6 +62,9 @@ def create_server(runtime=None):
 
 
 def main():
+    from rdkit import rdBase
+
+    rdBase.DisableLog("rdApp.*")
     try:
         server = create_server()
     except ModuleNotFoundError as error:

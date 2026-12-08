@@ -6,7 +6,7 @@
 
 把模型提出的机理变成可执行的电子流。
 
-[English](README.en.md) · [安装](INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [绘图](docs/rendering.md) · [工作流](docs/workflow.md) · [工具](docs/tools.md) · [评测](docs/benchmark.md)
+[English](README.en.md) · [安装](INSTALL.md) · [架构](docs/ARCHITECTURE.md) · [绘图](docs/rendering.md) · [工作流](docs/workflow.md) · [工具](docs/tools.md) · [安全](SECURITY.md) · [评测](docs/benchmark.md)
 
 MechWeave 原名 OrgSyn-DS，是面向本科有机反应机理的研究工具库。宿主模型提出化学路线。MechWeave 将电子移动绑定到带原子映射的状态，逐步执行成组箭头，并返回计算出的中间体、形式电荷、阶段进度与化学诊断。当前主要适配 DeepSeek Harness。本地 Python 核心也可通过 CLI 与 MCP 调用。
 
@@ -84,6 +84,14 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 
 绘图覆盖现有回放轨迹中的双电子箭头、显式氢、形式电荷、同位素和常用立体键。标有 `DRAFT` 的 SVG 可用于查看仍待复核的轨迹。鱼钩箭头和复杂配位超出当前绘图验收范围。示例通过程序回读，已在 ChemDraw 22.2 中打开、单独移动弯箭头并另存。另存时 ChemDraw 可能写入附加的反应记录。 [桌面验收结果](docs/rendering.md#chemdraw-桌面验收)
 
+## Security & Trust
+
+19 个 MCP 工具通过 `tools/list` 发布四项行为注解。MCP 只处理提交内容和受限本机目录内的内容 ID。会话、候选和图件按内容保存。工具不会调用外部模型，DeepSeek API Key 由 Harness 自行管理。离线测试检查输入范围、会话绑定、机理回放与导出文件。回放通过只说明所提交的步骤满足已实现的检查条件。 [安全政策](SECURITY.md) · [审计](docs/security-audit.md) · [工具行为](docs/tools.md#security-annotations)
+
+[![M8ven Score](https://m8ven.ai/badge/mcp/twilight-0419/mechweave)](https://m8ven.ai/mcp/twilight-0419/mechweave?s=readme)
+
+M8ven 徽章显示第三方公开扫描结果。页面所列提交和扫描日期决定该结果的适用范围。 [公开收录](https://m8ven.ai/mcp/twilight-0419/mechweave)
+
 ## 历史评测
 
 60 道题，每种难度 20 道。原始配对实验使用 DeepSeek Flash 和低推理强度，后续实验只重新运行了 v1.1。下表为更名前记录。
@@ -102,7 +110,7 @@ npx --yes @deepseek-ai/dsh@0.2.2-rc.5 --profile headless --patch ./configs/deeps
 
 | 状态 | 范围 |
 | --- | --- |
-| GitHub 默认分支 | v1.0.1，保留文字解题流程，新增按需 SVG 与可编辑 CDXML。 |
+| GitHub 默认分支 | v1.0.2，含按需 SVG、可编辑 CDXML、MCP 安全注解和离线 CI。 |
 | 历史版本和实验 | v1.0.0 标签对应文字发布。v1.1、E1a/E1b 保留各自的实验配置和成绩。已报告的 DeepSeek 评测没有完整通过的 CDXML 交付。 |
 | 开发方向 | 改进中间体与箭头反馈、扩大程序可验证的化学范围并使用新留出题评估。 |
 | 已归档或关闭 | RAG、SFT、LoRA、多专家路由和旧网页流程。 |

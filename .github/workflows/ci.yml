@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Offline tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install runtime, build, and check tools
+        run: |
+          python -m pip install --upgrade 'pip>=26.2'
+          python -m pip install '.[mcp]' build==1.6.1 coverage==7.18.0 ruff==0.17.6 bandit==1.9.4
+      - name: Static checks
+        run: |
+          python -m compileall -q src tests examples
+          python -m ruff check --select E9,F63,F7,F82 src tests examples
+          python -m bandit -q -r src -t B102,B301,B302,B303,B304,B306,B307,B324,B506,B601,B602,B605,B607
+      - name: Run deterministic unit and stdio tests
+        run: |
+          python -m coverage run --source=orgsyn_ds -m unittest discover -s tests -v
+          python -m coverage report --show-missing
+      - name: Build and inspect wheel
+        run: |
+          python -m build --wheel --outdir dist
+          python -m zipfile -t dist/*.whl
+
+  dependencies:
+    name: Runtime dependency advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - name: Resolve the supported MCP runtime
+        run: |
+          python -m venv "$RUNNER_TEMP/mechweave-runtime"
+          "$RUNNER_TEMP/mechweave-runtime/bin/python" -m pip install --upgrade 'pip>=26.2'
+          "$RUNNER_TEMP/mechweave-runtime/bin/python" -m pip install '.[mcp]'
+          "$RUNNER_TEMP/mechweave-runtime/bin/python" -m pip list --format=freeze --exclude=orgsyn-ds --exclude=pip --exclude=setuptools > "$RUNNER_TEMP/runtime-dependencies.txt"
+          python -m pip install pip-audit==2.10.1
+      - name: Check public Python advisories
+        run: python -m pip_audit --no-deps --disable-pip --strict -r "$RUNNER_TEMP/runtime-dependencies.txt"

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "orgsyn-ds"
-version = "1.0.1"
+version = "1.0.2"
 description = "MechWeave, a chemistry-aware mechanistic reasoning toolkit for LLM agents"
 requires-python = ">=3.11"
 dependencies = ["rdkit==2026.9.3", "numpy>=1.26", "pydantic>=2.10,<3", "defusedxml>=0.7.1"]

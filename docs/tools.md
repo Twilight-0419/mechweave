@@ -27,3 +27,19 @@ The published MCP tools and CLI share payload models. Harness prefixes the raw n
 Use `orgsyn-ds schema <action>` for the complete JSON Schema. The [payload guide](../.agents/skills/orgsyn-deepseek/references/tools.md) lists optional fields and candidate and journal formats. [Registration](../src/orgsyn_ds/mcp_server.py) · [Schemas](../src/orgsyn_ds/schema.py)
 
 Aggregate initialization, checkpoints and budgets, and automatic local alternatives belong to local experimental work. Drawing uses the current published replay pipeline on demand. [Rendering and error codes](rendering.md) · [Version mapping](development.md#versions-and-interfaces)
+
+## Security annotations
+
+The four explicit booleans are returned by the MCP server in `tools/list`. The table uses CLI aliases for the registered tools above.
+
+| Tools | readOnlyHint | destructiveHint | idempotentHint | openWorldHint | Effect |
+| --- | --- | --- | --- | --- | --- |
+| `classify` | true | false | true | false | Checks submitted structures and conditions. |
+| `state`, `available-actions`, `validate`, `audit-proton`, `diagnose`, `check-completion` | true | false | true | false | Reads and checks a local journal, plus a bound candidate report for `diagnose` when requested. |
+| `validate-cdxml` | true | false | true | false | Reads a local export and its integrity-bound manifest. |
+| `parse` | false | false | true | false | For ChemDraw content, creates and removes a private temporary file for the native parser. |
+| `initialize-state`, `enter-stage`, `replay-step` | false | false | true | false | Saves a journal without replacing the parent or modifying a journal already present. |
+| `replay-mechanism`, `rank`, `expand`, `propose-local-candidates` | false | false | true | false | Publishes content-addressed states or candidate records, depending on the tool. |
+| `render-molecule`, `render`, `export-cdxml` | false | false | true | false | Publishes immutable drawing files and manifests. |
+
+These hints describe the stdio server, which does not write per-call audit files. Request IDs and response timings can change without changing stored state. [MCP specification](https://modelcontextprotocol.io/specification/2025-11-25/server/tools) · [Security policy](../SECURITY.md)
